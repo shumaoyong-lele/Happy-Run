@@ -8,7 +8,7 @@ THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY
 KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
 NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details.*/
-let money = 0;
+let money = 10;
 const itemList = [] as string[];
 
 export function log(text: string) {
@@ -51,6 +51,24 @@ for (const e of world.querySelectorAll('*')) {
     }
 }
 //制作存档点
+
+const userTable = storage.getDataStorage('userData');
+
+async function uploadData() {
+    await userTable.set('player1', {
+        money: 0,
+        itemList: [],
+    });
+    await userTable.set('gameScore', 2500);
+};
+uploadData();
+
+async function addCoins(entity: GameEntity , money: number) {
+    if(entity.player) {
+        const current = await userTable.increment(`${entity.player.userId}`, money);
+        console.log(`${entity.player.userId}的金币增加了${money},当前金币数为${current}`);
+    };
+}
 
 async function dev_function(entity: GameEntity) {
     (
@@ -130,6 +148,7 @@ if ( redeem_codes ){
             if (duidaoju !== null) {
                 if (typeof duidaoju.value === 'string') { 
                     itemList.push(duidaoju.value);
+                    await addCoins(entity,50);
                 }
             }
         }   else {
